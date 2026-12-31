@@ -2,8 +2,8 @@
 'use strict';
 window.SaufSafariV14=function(){
 if(window.__saufsafari14)return;window.__saufsafari14=true;
-Object.assign(TR.de,{difficulty:'Schwierigkeit',easy:'Leicht',medium:'Mittel',hard:'Schwer',skipPlayer:'⏭ Spieler überspringen',duelStart:'⚔️ Sieger wählen',duelTitle:'⚔️ Wer hat gewonnen?',duelInfo:'Wähle den Sieger des Duells.',voteStart:'🗳️ Jetzt abstimmen',voteTitle:'🗳️ Gruppen-Abstimmung',voteInfo:'Stimmt nacheinander ab. Bis zum Ergebnis bleiben die Stimmen geheim.',votePerson:'ist an der Reihe',votePass:'Stimme auslassen',voteResult:'🏆 Abstimmungsergebnis',voteFinish:'🍻 Weiter zur Schluckverteilung',voteVotes:'Stimmen',voteDone:'Abstimmung abgeschlossen.',rule14t:'🎯 Schwierigkeit, Duelle & Abstimmungen',rule14:'Je schwieriger die Frage, desto mehr Schlucke. Bei Duellen wählst du den Gewinner; bei Gruppenfragen stimmen alle nacheinander ab. Spieler können eine Runde aussetzen.',version:'Version 1.4.4 · Created by MS'});
-Object.assign(TR.en,{difficulty:'Difficulty',easy:'Easy',medium:'Medium',hard:'Hard',skipPlayer:'⏭ Skip player',duelStart:'⚔️ Choose winner',duelTitle:'⚔️ Who won?',duelInfo:'Select the winner of the challenge.',voteStart:'🗳️ Start voting',voteTitle:'🗳️ Group vote',voteInfo:'Vote one by one. Choices stay private until the results.',votePerson:'is voting',votePass:'Skip vote',voteResult:'🏆 Voting result',voteFinish:'🍻 Continue to sip allocation',voteVotes:'votes',voteDone:'Voting complete.',rule14t:'🎯 Difficulty, duels & voting',rule14:'Harder challenges carry more sips. Choose a winner in duels, vote together on group questions, and skip a player for a round.',version:'Version 1.4.4 · Created by MS'});
+Object.assign(TR.de,{difficulty:'Schwierigkeit',easy:'Leicht',medium:'Mittel',hard:'Schwer',skipPlayer:'⏭ Spieler überspringen',duelStart:'⚔️ Sieger wählen',duelTitle:'⚔️ Wer hat gewonnen?',duelInfo:'Wähle den Sieger des Duells.',voteStart:'🗳️ Jetzt abstimmen',voteTitle:'🗳️ Gruppen-Abstimmung',voteInfo:'Stimmt nacheinander ab. Bis zum Ergebnis bleiben die Stimmen geheim.',votePerson:'ist an der Reihe',votePass:'Stimme auslassen',voteResult:'🏆 Abstimmungsergebnis',voteFinish:'🍻 Weiter zur Schluckverteilung',voteVotes:'Stimmen',voteDone:'Abstimmung abgeschlossen.',rule14t:'🎯 Schwierigkeit, Duelle & Abstimmungen',rule14:'Je schwieriger die Frage, desto mehr Schlucke. Bei Duellen wählst du den Gewinner; bei Gruppenfragen stimmen alle nacheinander ab. Spieler können eine Runde aussetzen.',version:'Version 1.4.5 · Created by MS'});
+Object.assign(TR.en,{difficulty:'Difficulty',easy:'Easy',medium:'Medium',hard:'Hard',skipPlayer:'⏭ Skip player',duelStart:'⚔️ Choose winner',duelTitle:'⚔️ Who won?',duelInfo:'Select the winner of the challenge.',voteStart:'🗳️ Start voting',voteTitle:'🗳️ Group vote',voteInfo:'Vote one by one. Choices stay private until the results.',votePerson:'is voting',votePass:'Skip vote',voteResult:'🏆 Voting result',voteFinish:'🍻 Continue to sip allocation',voteVotes:'votes',voteDone:'Voting complete.',rule14t:'🎯 Difficulty, duels & voting',rule14:'Harder challenges carry more sips. Choose a winner in duels, vote together on group questions, and skip a player for a round.',version:'Version 1.4.5 · Created by MS'});
 if(!Array.isArray(state.recentTopics))state.recentTopics=[];
 const add=(id,de,en,sex,diff,topic,opt={})=>{if(DATA.cards.some(c=>c[0]===id))return;DATA.cards.push([id,'Neue Runde',opt.task?'Aufgabe':'Frage',de,opt.min||2,!!opt.malePresent,!!opt.femalePresent,!!opt.male,!!opt.female,en,!!sex,diff,topic,!!opt.vote,!!opt.duel]);};
 const F=[
@@ -467,6 +467,216 @@ renderGame=function(){
   return html.replace(prefix+oldRound+' ·',prefix+turnState144().round+' ·');
 };
 if(state.current&&active().length>=2)turnState144();
+
+// PWA_UPDATE_145: echter Update-Download in den Einstellungen mit Datei-Fortschritt.
+// Updates werden anhand der frisch geladenen sw.js-Version erkannt.
+// Die Prozentanzeige zählt ausschließlich vollständig geladene und gespeicherte Dateien.
+const LOCAL_VERSION_145='1.4.5';
+const update145={phase:'idle',latest:'',done:0,total:0,bytes:0,error:''};
+const busy145=()=>['checking','downloading','activating'].includes(update145.phase);
+function setUpdate145(phase,details={}){
+  Object.assign(update145,details,{phase});
+  if(state.view==='settings')render();
+}
+function compareVersions145(a,b){
+  const left=String(a).split('.').map(Number),right=String(b).split('.').map(Number);
+  for(let i=0;i<Math.max(left.length,right.length);i++){
+    const d=(left[i]||0)-(right[i]||0);
+    if(d)return Math.sign(d);
+  }
+  return 0;
+}
+function parseRemoteWorker145(source){
+  const v=source.match(/const\s+CACHE\s*=\s*['"]saufsafari-iphone-v(\d+\.\d+\.\d+)['"]/);
+  const a=source.match(/const\s+ASSETS\s*=\s*\[([^\]]+)\]/);
+  if(!v||!a)throw new Error(t('updateBadRelease145'));
+  const assets=[...a[1].matchAll(/['"](\.[^'"]+)['"]/g)].map(x=>x[1]);
+  if(!assets.includes('./index.html')||!assets.includes('./v14.js')||assets.length<2)
+    throw new Error(t('updateBadRelease145'));
+  return {version:v[1],assets:[...new Set(assets)]};
+}
+function scopedUrl145(path){
+  const url=new URL(path,new URL('./',location.href));
+  const scope=new URL('./',location.href);
+  if(url.origin!==scope.origin||!url.pathname.startsWith(scope.pathname))
+    throw new Error(t('updateBadRelease145'));
+  return url;
+}
+async function downloadFile145(path,latest,cache,nonce){
+  const canonical=scopedUrl145(path),network=new URL(canonical.href);
+  network.searchParams.set('ss_download',nonce);
+  const response=await fetch(network.href,{cache:'no-store',credentials:'same-origin'});
+  if(!response.ok)throw new Error(t('updateNetwork145')+' ('+response.status+')');
+  const chunks=[];let total=0;
+  if(response.body&&typeof response.body.getReader==='function'){
+    const reader=response.body.getReader();
+    for(;;){
+      const part=await reader.read();
+      if(part.done)break;
+      if(part.value?.byteLength){
+        chunks.push(part.value);total+=part.value.byteLength;
+        update145.bytes+=part.value.byteLength;
+      }
+    }
+  }else{
+    const chunk=new Uint8Array(await response.arrayBuffer());
+    chunks.push(chunk);total=chunk.byteLength;update145.bytes+=total;
+  }
+  if(!total)throw new Error(t('updateNetwork145'));
+  const body=new Uint8Array(total);let offset=0;
+  for(const chunk of chunks){body.set(chunk,offset);offset+=chunk.byteLength;}
+  if(path==='./'||path==='./index.html'||path==='./v14.js'){
+    const code=new TextDecoder().decode(body);
+    const correct=path==='./v14.js'
+      ?code.includes('Version '+latest+' · Created by MS')
+      :code.includes('Version '+latest+'</title>');
+    if(!correct)throw new Error(t('updateIncomplete145'));
+  }
+  const type=response.headers.get('Content-Type')||'application/octet-stream';
+  await cache.put(canonical.href,new Response(body,{status:200,headers:{'Content-Type':type}}));
+  update145.done++;
+  if(state.view==='settings')render();
+}
+function workerVersion145(worker){
+  if(!worker||typeof MessageChannel==='undefined')return Promise.resolve(null);
+  return new Promise(resolve=>{
+    const channel=new MessageChannel();let finished=false;
+    const finish=value=>{
+      if(finished)return;finished=true;clearTimeout(timer);
+      channel.port1.close();channel.port2.close();resolve(value);
+    };
+    const timer=setTimeout(()=>finish(null),700);
+    channel.port1.onmessage=event=>finish(event.data?.version||null);
+    try{worker.postMessage({type:'SAUFSAFARI_GET_VERSION'},[channel.port2]);}
+    catch(e){finish(null);}
+  });
+}
+async function waitForWorker145(reg,version){
+  const until=Date.now()+16000;
+  while(Date.now()<until){
+    const current=(await navigator.serviceWorker.getRegistration('./'))||reg;
+    if(current?.active?.state==='activated'&&(await workerVersion145(current.active))===version)
+      return true;
+    await new Promise(resolve=>setTimeout(resolve,300));
+  }
+  return false;
+}
+async function runUpdate145(){
+  if(busy145())return;
+  setUpdate145('checking',{latest:'',done:0,total:0,bytes:0,error:''});
+  try{
+    if(!('serviceWorker'in navigator)||!('caches'in window))
+      throw new Error(t('updateUnsupported145'));
+    const check=scopedUrl145('./sw.js');
+    check.searchParams.set('ss_check',String(Date.now()));
+    const response=await fetch(check.href,{cache:'no-store',credentials:'same-origin'});
+    if(!response.ok)throw new Error(t('updateNetwork145')+' ('+response.status+')');
+    const source=await response.text();
+    const remote=parseRemoteWorker145(source);
+    if(compareVersions145(remote.version,LOCAL_VERSION_145)<=0){
+      setUpdate145('current',{latest:remote.version});return;
+    }
+    const latest=remote.version;
+    // SW-Skript wurde bereits real vom Server geladen; die weiteren Dateien
+    // werden danach vollständig heruntergeladen und im neuen Offline-Cache gespeichert.
+    const nonce=latest+'-'+Date.now();
+    const cache=await caches.open('saufsafari-iphone-v'+latest);
+    setUpdate145('downloading',{
+      latest,total:remote.assets.length+1,done:1,
+      bytes:new TextEncoder().encode(source).byteLength
+    });
+    for(const asset of remote.assets)
+      await downloadFile145(asset,latest,cache,nonce);
+    setUpdate145('activating');
+    let reg=await navigator.serviceWorker.getRegistration('./');
+    if(!reg)
+      reg=await navigator.serviceWorker.register('./sw.js',{scope:'./',updateViaCache:'none'});
+    await reg.update();
+    const activated=await waitForWorker145(reg,latest);
+    setUpdate145(activated?'ready':'pending');
+  }catch(error){
+    console.error('SaufSafari update:',error);
+    setUpdate145('error',{error:String(error?.message||error)});
+  }
+}
+Object.assign(TR.de,{
+  updateTitle145:'App-Update',updateVersion145:'Installierte Version',
+  updateCheck145:'⬇️ Nach Updates suchen',updateBusy145:'Update läuft …',
+  updateChecking145:'Suche nach neuer Version …',
+  updateDownloading145:'Lade Version {version} herunter …',
+  updateActivating145:'Dateien geladen. Update wird aktiviert …',
+  updateCurrent145:'✅ Du hast bereits die neueste Version.',
+  updateReady145:'✅ Version {version} ist bereit. Starte die App neu, um sie zu verwenden.',
+  updatePending145:'Die Dateien sind geladen. Die Aktivierung konnte noch nicht bestätigt werden. Lade die App neu und prüfe die Version.',
+  updateError145:'Update fehlgeschlagen: {error}',
+  updateRestart145:'🔄 Jetzt neu starten',updateFiles145:'Dateien geladen',
+  updateDownloaded145:'KB übertragen',
+  updateNetwork145:'Download nicht möglich',updateUnsupported145:'Dieser Browser unterstützt keine App-Updates. Öffne SaufSafari in Safari.',
+  updateBadRelease145:'Die Versionsinformationen sind ungültig.',
+  updateIncomplete145:'Die neue Version ist noch nicht vollständig online. Versuche es später erneut.'
+});
+Object.assign(TR.en,{
+  updateTitle145:'App update',updateVersion145:'Installed version',
+  updateCheck145:'⬇️ Check for updates',updateBusy145:'Updating …',
+  updateChecking145:'Checking for a newer version …',
+  updateDownloading145:'Downloading version {version} …',
+  updateActivating145:'Files downloaded. Activating update …',
+  updateCurrent145:'✅ You already have the latest version.',
+  updateReady145:'✅ Version {version} is ready. Restart the app to use it.',
+  updatePending145:'Files are downloaded but activation could not be confirmed. Reload the app and check its version.',
+  updateError145:'Update failed: {error}',
+  updateRestart145:'🔄 Restart now',updateFiles145:'Files downloaded',
+  updateDownloaded145:'KB transferred',
+  updateNetwork145:'Download unavailable',updateUnsupported145:'This browser does not support in-app updates. Open SaufSafari in Safari.',
+  updateBadRelease145:'The release information is invalid.',
+  updateIncomplete145:'The new version is not yet fully online. Please try again later.'
+});
+function updateText145(){
+  const p=update145.phase,v=update145.latest;
+  if(p==='checking')return t('updateChecking145');
+  if(p==='downloading')return t('updateDownloading145').replace('{version}',v);
+  if(p==='activating')return t('updateActivating145');
+  if(p==='ready')return t('updateReady145').replace('{version}',v);
+  if(p==='pending')return t('updatePending145');
+  if(p==='error')return t('updateError145').replace('{error}',update145.error);
+  if(p==='current')return t('updateCurrent145');
+  return '';
+}
+const settingsBeforeUpdate145=renderSettings;
+renderSettings=function(){
+  const p=update145.phase;
+  const showProgress=['downloading','activating','ready','pending'].includes(p);
+  const percent=update145.total?Math.round(update145.done/update145.total*100):0;
+  const stats=update145.done+' / '+update145.total+' '+t('updateFiles145')+
+    ' · '+(update145.bytes/1024).toLocaleString(state.lang==='en'?'en-GB':'de-AT',{maximumFractionDigits:0})+
+    ' '+t('updateDownloaded145');
+  const message=p==='idle'?'':'<p class="ss-update-status145" role="status" aria-live="polite">'+esc(updateText145())+'</p>';
+  const bar=showProgress?
+    '<div class="ss-update-track145" role="progressbar" aria-label="'+esc(t('updateTitle145'))+
+      '" aria-valuemin="0" aria-valuemax="100" aria-valuenow="'+percent+'">'+
+      '<span style="width:'+percent+'%"></span></div>'+
+      '<p class="ss-update-stats145">'+percent+'% · '+esc(stats)+'</p>':'';
+  const action=p==='ready'||p==='pending'
+    ?btn(t('updateRestart145'),'updateRestart145','primary')
+    :btn(busy145()?t('updateBusy145'):t('updateCheck145'),'updateCheck145','secondary',busy145()?'disabled':'');
+  const section='<section class="panel ss-update-panel145"><h3>⬇️ '+t('updateTitle145')+
+    '</h3><p class="ss-update-current145">'+t('updateVersion145')+': '+LOCAL_VERSION_145+
+    '</p>'+action+message+bar+'</section>';
+  return settingsBeforeUpdate145().replace('<div class="notice">',section+'<div class="notice">');
+};
+const handleBeforeUpdate145=handle;
+handle=function(action,el){
+  if(action==='updateCheck145'){runUpdate145();return;}
+  if(action==='updateRestart145'){save();location.reload();return;}
+  return handleBeforeUpdate145(action,el);
+};
+const updateCss145=document.createElement('style');
+updateCss145.textContent='.ss-update-panel145{margin-top:16px}.ss-update-panel145 h3{margin:0 0 8px}'+
+  '.ss-update-current145,.ss-update-stats145{font-size:13px;opacity:.78;margin:4px 0 12px}'+
+  '.ss-update-status145{margin:12px 0 4px;line-height:1.55}'+
+  '.ss-update-track145{height:13px;width:100%;border-radius:999px;background:#d8cab1;overflow:hidden;margin-top:12px}'+
+  '.ss-update-track145 span{display:block;height:100%;background:#428854;border-radius:999px;transition:width .15s ease}';
+document.head.appendChild(updateCss145);
 
 const css=document.createElement('style');css.textContent='.level-marker{display:inline-block;margin:0 auto 4px;padding:7px 12px;border-radius:30px;background:#efd1a4;color:#794518;font-size:12px;font-weight:900}.level-3{background:#ffb5a1;color:#8e2d1b}.level-2{background:#ffdc97}.level-1{background:#cce9b6;color:#335b25}.winner-select{width:52px;height:46px;font-size:22px}.modal-sheet .allocate-row strong{white-space:nowrap}.modal-sheet .allocate-list{max-height:52dvh;overflow:auto}';document.head.appendChild(css);
 };
