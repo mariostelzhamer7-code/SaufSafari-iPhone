@@ -471,7 +471,7 @@ if(state.current&&active().length>=2)turnState144();
 // PWA_UPDATE_145: echter Update-Download in den Einstellungen mit Datei-Fortschritt.
 // Updates werden anhand der frisch geladenen sw.js-Version erkannt.
 // Die Prozentanzeige zählt ausschließlich vollständig geladene und gespeicherte Dateien.
-const LOCAL_VERSION_145='1.4.5';
+const LOCAL_VERSION_145=(TR.de.version||'').match(/Version (\d+\.\d+\.\d+)/)?.[1]||'1.4.5';
 const update145={phase:'idle',latest:'',done:0,total:0,bytes:0,error:''};
 const busy145=()=>['checking','downloading','activating'].includes(update145.phase);
 function setUpdate145(phase,details={}){
